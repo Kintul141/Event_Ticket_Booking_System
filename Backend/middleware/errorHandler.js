@@ -1,6 +1,4 @@
-/**
- * Maps known operational and Mongoose errors to consistent JSON HTTP responses.
- */
+// Centralized error handler converting operational and Mongoose errors into JSON responses.
 const errorHandler = (err, req, res, next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error';

@@ -1,9 +1,7 @@
+// JWT authentication and role-based access control middleware.
 const { AuthenticationError, ForbiddenError } = require('../utils/AppError');
 const { verifyToken } = require('../utils/jwt');
 
-/**
- * Verifies the Bearer JWT from the Authorization header and attaches req.user.
- */
 const authenticate = (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -31,10 +29,6 @@ const authenticate = (req, res, next) => {
   }
 };
 
-/**
- * Factory middleware restricting route access to one or more authorized roles.
- * @param {...string} allowedRoles - Roles permitted to access the route.
- */
 const authorizeRoles = (...allowedRoles) => (req, res, next) => {
   if (!req.user || !allowedRoles.includes(req.user.role)) {
     return next(new ForbiddenError('Insufficient permissions for this action'));

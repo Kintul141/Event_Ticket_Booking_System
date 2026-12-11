@@ -1,3 +1,4 @@
+// Express application wiring for middleware, routes, and error handling.
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
@@ -13,9 +14,6 @@ app.use(
 );
 app.use(express.json());
 
-/**
- * Health check endpoint used for readiness verification and smoke testing.
- */
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,

@@ -1,11 +1,5 @@
-/**
- * Base operational error for structured HTTP error responses.
- */
+// Custom HTTP operational error classes handled uniformly by errorHandler.
 class AppError extends Error {
-  /**
-   * @param {string} message - Human-readable error message.
-   * @param {number} statusCode - HTTP status code.
-   */
   constructor(message, statusCode = 500) {
     super(message);
     this.name = this.constructor.name;

@@ -1,9 +1,7 @@
+// HTTP request handlers for user registration and login.
 const asyncHandler = require('../utils/asyncHandler');
 const { registerUser, loginUser } = require('../services/authService');
 
-/**
- * Handles POST /api/auth/register.
- */
 const register = asyncHandler(async (req, res) => {
   const { user, token } = await registerUser(req.body);
 
@@ -14,9 +12,6 @@ const register = asyncHandler(async (req, res) => {
   });
 });
 
-/**
- * Handles POST /api/auth/login.
- */
 const login = asyncHandler(async (req, res) => {
   const { user, token } = await loginUser(req.body);
 
