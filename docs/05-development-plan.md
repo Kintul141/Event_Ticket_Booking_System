@@ -34,7 +34,7 @@ Every backend feature slice follows strict Test-Driven Development:
 
 ### 2.2 Coverage Reporting
 - Run Jest with `--coverage` after every major slice and before final submission.
-- Verify unit + integration coverage across `src/services/`, `src/controllers/`, `src/middleware/`, and `src/utils/`.
+- Verify unit + integration coverage across `services/`, `controllers/`, `middleware/`, and `utils/`.
 
 ---
 

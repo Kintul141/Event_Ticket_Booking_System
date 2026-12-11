@@ -70,7 +70,7 @@ Each assumption below directly resolves the corresponding item in [02-ambiguitie
     - `password`: minimum 6 characters.
   - **Role Restriction:** Public registration always persists `role: 'User'`. If a client explicitly sends `role: 'Admin'` (or any non-`User` role) in the request body, the endpoint rejects it with `403 Forbidden` (explicit security failure rather than silent overwrite, making security tests unambiguous).
   - **JWT:** Signed with HS256 using `process.env.JWT_SECRET`, payload `{ userId, role }`, default expiry `24h` (configurable via `JWT_EXPIRES_IN`).
-  - **Admin Provisioning:** Initial Admin user is created via a dedicated CLI seed script (`Backend/src/scripts/seedAdmin.js`) reading `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`, never exposed as a public HTTP endpoint.
+  - **Admin Provisioning:** Initial Admin user is created via a dedicated CLI seed script (`Backend/scripts/seedAdmin.js`) reading `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`, never exposed as a public HTTP endpoint.
 - **Status:** Proposed — Pending Review
 
 ## ASM-10: Search Parameters & Sorting

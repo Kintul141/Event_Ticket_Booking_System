@@ -67,7 +67,7 @@ sequenceDiagram
 
 ### Initial Admin Provisioning
 - Admins are never registered via public HTTP routes.
-- A standalone CLI script (`Backend/src/scripts/seedAdmin.js`) creates or updates an Admin user using environment variables (`ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`).
+- A standalone CLI script (`Backend/scripts/seedAdmin.js`) creates or updates an Admin user using environment variables (`ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`).
 
 ---
 

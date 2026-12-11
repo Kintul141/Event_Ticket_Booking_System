@@ -20,34 +20,33 @@ flowchart LR
 
 ```text
 Backend/
-├── src/
-│   ├── config/          # Environment loading, database connection helper
-│   ├── models/          # Mongoose schemas & indexes (User, Event, Booking)
-│   ├── middleware/      # authenticate, authorizeRole, errorHandler, notFound
-│   ├── services/        # Pure business logic (authService, eventService, bookingService)
-│   ├── controllers/     # Thin HTTP handlers translating req -> service -> res
-│   ├── routes/          # Express routers (/api/auth, /api/events, /api/bookings)
-│   ├── utils/           # AppError classes, asyncHandler, password, jwt, validators
-│   ├── scripts/         # Non-runtime utility scripts (e.g., seedAdmin.js)
-│   ├── app.js           # Express app wiring (testable via Supertest without listening)
-│   └── server.js        # Process entry point (connects DB, starts HTTP server)
+├── config/          # Environment loading, database connection helper
+├── controllers/     # Thin HTTP handlers translating req -> service -> res
+├── middleware/      # authenticate, authorizeRole, errorHandler, notFound
+├── models/          # Mongoose schemas & indexes (User, Event, Booking)
+├── routes/          # Express routers (/api/auth, /api/events, /api/bookings)
+├── services/        # Pure business logic (authService, eventService, bookingService)
+├── utils/           # AppError classes, asyncHandler, password, jwt, validators
+├── scripts/         # Non-runtime utility scripts (e.g., seedAdmin.js)
 ├── tests/
-│   ├── unit/            # Isolated unit tests for services & utilities
-│   ├── integration/     # Supertest API tests against isolated test DB
-│   └── helpers/         # Test DB lifecycle & auth fixture helpers
+│   ├── unit/        # Isolated unit tests for services & utilities
+│   ├── integration/ # Supertest API tests against isolated test DB
+│   └── helpers/     # Test DB lifecycle & auth fixture helpers
 ├── .env.example
+├── app.js           # Express app wiring (testable via Supertest without listening)
+├── server.js        # Process entry point (connects DB, starts HTTP server)
 ├── jest.config.js
 └── package.json
 ```
 
 ### Layer Responsibilities
-- **Config (`src/config/`):** Validates required environment variables and manages MongoDB connection/disconnection cleanly.
-- **Routes (`src/routes/`):** Maps HTTP verbs and URL paths to middleware chains and controller functions. Contains zero business logic.
-- **Middleware (`src/middleware/`):** Cross-cutting concerns—JWT verification (`authenticate`), role checks (`authorizeRole`), 404 fallback, and centralized error formatting.
-- **Controllers (`src/controllers/`):** Extracts `req.body`, `req.params`, `req.query`, and `req.user`, delegates to a service, and sends HTTP status + JSON response.
-- **Services (`src/services/`):** Owns all business rules, validation invariants, price calculations, atomic database operations, and domain errors. Independent of Express `req`/`res`.
-- **Models (`src/models/`):** Defines Mongoose schemas, field constraints, defaults, and database indexes.
-- **Utils (`src/utils/`):** Reusable helpers (`AppError`, `asyncHandler`, `passwordUtils`, `jwtUtils`, `validationUtils`).
+- **Config (`config/`):** Validates required environment variables and manages MongoDB connection/disconnection cleanly.
+- **Routes (`routes/`):** Maps HTTP verbs and URL paths to middleware chains and controller functions. Contains zero business logic.
+- **Middleware (`middleware/`):** Cross-cutting concerns—JWT verification (`authenticate`), role checks (`authorizeRole`), 404 fallback, and centralized error formatting.
+- **Controllers (`controllers/`):** Extracts `req.body`, `req.params`, `req.query`, and `req.user`, delegates to a service, and sends HTTP status + JSON response.
+- **Services (`services/`):** Owns all business rules, validation invariants, price calculations, atomic database operations, and domain errors. Independent of Express `req`/`res`.
+- **Models (`models/`):** Defines Mongoose schemas, field constraints, defaults, and database indexes.
+- **Utils (`utils/`):** Reusable helpers (`AppError`, `asyncHandler`, `passwordUtils`, `jwtUtils`, `validationUtils`).
 
 ---
 
