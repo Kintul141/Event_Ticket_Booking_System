@@ -241,4 +241,261 @@ describe('Events API — Admin CRUD (/api/events)', () => {
       expect(await Event.findById(created._id)).not.toBeNull();
     });
   });
+
+  describe('GET /api/events', () => {
+    it('rejects unauthenticated requests with 401', async () => {
+      const res = await request(app).get('/api/events');
+
+      expect(res.status).toBe(401);
+    });
+
+    it('returns upcoming events sorted ascending by dateTime (including sold-out) and excludes past events', async () => {
+      await Event.create([
+        {
+          ...buildEventPayload({ eventCode: 'PAST-EVT', name: 'Past Show', dateTime: pastDate(2) }),
+          createdBy: adminUser._id,
+        },
+        {
+          ...buildEventPayload({ eventCode: 'LATER-EVT', name: 'Later Show', dateTime: futureDate(15), seatsAvailable: 0 }),
+          createdBy: adminUser._id,
+        },
+        {
+          ...buildEventPayload({ eventCode: 'SOON-EVT', name: 'Soon Show', dateTime: futureDate(3), seatsAvailable: 25 }),
+          createdBy: adminUser._id,
+        },
+      ]);
+
+      const res = await request(app)
+        .get('/api/events')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.events.map((evt) => evt.eventCode)).toEqual(['SOON-EVT', 'LATER-EVT']);
+    });
+
+    it('honors includePast=true for admin and ignores it for standard user', async () => {
+      await Event.create([
+        {
+          ...buildEventPayload({ eventCode: 'PAST-ADM', dateTime: pastDate(1) }),
+          createdBy: adminUser._id,
+        },
+        {
+          ...buildEventPayload({ eventCode: 'FUT-ADM', dateTime: futureDate(5) }),
+          createdBy: adminUser._id,
+        },
+      ]);
+
+      const userRes = await request(app)
+        .get('/api/events?includePast=true')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(userRes.status).toBe(200);
+      expect(userRes.body.events.map((evt) => evt.eventCode)).toEqual(['FUT-ADM']);
+
+      const adminRes = await request(app)
+        .get('/api/events?includePast=true')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(adminRes.status).toBe(200);
+      expect(adminRes.body.events.map((evt) => evt.eventCode)).toEqual(['PAST-ADM', 'FUT-ADM']);
+    });
+  });
+
+  describe('GET /api/events/search', () => {
+    it('rejects unauthenticated requests with 401', async () => {
+      const res = await request(app).get('/api/events/search?name=rock');
+
+      expect(res.status).toBe(401);
+    });
+
+    it('filters upcoming events by name, venue, category, date range, and price range', async () => {
+      const targetDate = '2027-06-15T18:00:00.000Z';
+      await Event.create([
+        {
+          ...buildEventPayload({
+            eventCode: 'SRCH-01',
+            name: 'Indie Rock Festival',
+            venue: 'Sunset Stadium',
+            category: 'concert',
+            dateTime: targetDate,
+            ticketPrice: 150,
+          }),
+          createdBy: adminUser._id,
+        },
+        {
+          ...buildEventPayload({
+            eventCode: 'SRCH-02',
+            name: 'Tech Summit',
+            venue: 'Grand Hall',
+            category: 'conference',
+            dateTime: '2027-07-10T10:00:00.000Z',
+            ticketPrice: 500,
+          }),
+          createdBy: adminUser._id,
+        },
+        {
+          ...buildEventPayload({
+            eventCode: 'SRCH-PAST',
+            name: 'Indie Rock Classic',
+            venue: 'Sunset Stadium',
+            category: 'concert',
+            dateTime: pastDate(3),
+            ticketPrice: 120,
+          }),
+          createdBy: adminUser._id,
+        },
+      ]);
+
+      const byCombo = await request(app)
+        .get('/api/events/search?name=rock&venue=sunset&category=CONCERT&startDate=2027-06-01&endDate=2027-06-15&minPrice=100&maxPrice=200')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(byCombo.status).toBe(200);
+      expect(byCombo.body.success).toBe(true);
+      expect(byCombo.body.events.map((evt) => evt.eventCode)).toEqual(['SRCH-01']);
+
+      const byFromToAlias = await request(app)
+        .get('/api/events/search?from=2027-07-01&to=2027-07-10&minPrice=400')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(byFromToAlias.status).toBe(200);
+      expect(byFromToAlias.body.events.map((evt) => evt.eventCode)).toEqual(['SRCH-02']);
+    });
+
+    it('escapes regex metacharacters in name and venue filters', async () => {
+      await Event.create([
+        {
+          ...buildEventPayload({ eventCode: 'RGX-01', name: 'Rock (Live) *Special*' }),
+          createdBy: adminUser._id,
+        },
+        {
+          ...buildEventPayload({ eventCode: 'RGX-02', name: 'Jazz Night' }),
+          createdBy: adminUser._id,
+        },
+      ]);
+
+      const wildcardRes = await request(app)
+        .get('/api/events/search?name=.*')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(wildcardRes.status).toBe(200);
+      expect(wildcardRes.body.events).toHaveLength(0);
+
+      const literalRes = await request(app)
+        .get('/api/events/search?name=' + encodeURIComponent('(Live)'))
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(literalRes.status).toBe(200);
+      expect(literalRes.body.events.map((evt) => evt.eventCode)).toEqual(['RGX-01']);
+    });
+
+    it('rejects invalid price ranges, date ranges, category, and operator injection with 400', async () => {
+      const badPriceRange = await request(app)
+        .get('/api/events/search?minPrice=300&maxPrice=100')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(badPriceRange.status).toBe(400);
+
+      const negPrice = await request(app)
+        .get('/api/events/search?minPrice=-5')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(negPrice.status).toBe(400);
+
+      const badDateRange = await request(app)
+        .get('/api/events/search?startDate=2027-08-10&endDate=2027-08-01')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(badDateRange.status).toBe(400);
+
+      const badDate = await request(app)
+        .get('/api/events/search?from=not-a-date')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(badDate.status).toBe(400);
+
+      const badCategory = await request(app)
+        .get('/api/events/search?category=festival')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(badCategory.status).toBe(400);
+
+      const injectionRes = await request(app)
+        .get('/api/events/search?name[$ne]=foo')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(injectionRes.status).toBe(400);
+    });
+  });
+
+  describe('POST /api/events/:id/add-seats', () => {
+    it('rejects unauthenticated requests with 401 and non-admin users with 403', async () => {
+      const created = await Event.create({
+        ...buildEventPayload({ eventCode: 'SEATS-AUTH' }),
+        createdBy: adminUser._id,
+      });
+
+      const unauthRes = await request(app)
+        .post(`/api/events/${created._id}/add-seats`)
+        .send({ seats: 10 });
+      expect(unauthRes.status).toBe(401);
+
+      const userRes = await request(app)
+        .post(`/api/events/${created._id}/add-seats`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ seats: 10 });
+      expect(userRes.status).toBe(403);
+    });
+
+    it('allows admin to atomically add seats to an upcoming event', async () => {
+      const created = await Event.create({
+        ...buildEventPayload({ eventCode: 'SEATS-ADD', seatsAvailable: 50 }),
+        createdBy: adminUser._id,
+      });
+
+      const res = await request(app)
+        .post(`/api/events/${created._id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 25 });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.event.seatsAvailable).toBe(75);
+
+      const updatedInDb = await Event.findById(created._id);
+      expect(updatedInDb.seatsAvailable).toBe(75);
+    });
+
+    it('rejects invalid ObjectId, missing event, past event, and invalid seat counts without modifying seats', async () => {
+      const badIdRes = await request(app)
+        .post('/api/events/invalid-id/add-seats')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 10 });
+      expect(badIdRes.status).toBe(400);
+
+      const missingId = new mongoose.Types.ObjectId();
+      const notFoundRes = await request(app)
+        .post(`/api/events/${missingId}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 10 });
+      expect(notFoundRes.status).toBe(404);
+
+      const pastEvt = await Event.create({
+        ...buildEventPayload({ eventCode: 'SEATS-PAST', dateTime: pastDate(1), seatsAvailable: 20 }),
+        createdBy: adminUser._id,
+      });
+      const pastRes = await request(app)
+        .post(`/api/events/${pastEvt._id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 10 });
+      expect(pastRes.status).toBe(400);
+
+      const upcomingEvt = await Event.create({
+        ...buildEventPayload({ eventCode: 'SEATS-INV', seatsAvailable: 30 }),
+        createdBy: adminUser._id,
+      });
+
+      for (const invalidSeats of [0, -5, 2.5, '10', null, undefined]) {
+        const res = await request(app)
+          .post(`/api/events/${upcomingEvt._id}/add-seats`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ seats: invalidSeats });
+        expect(res.status).toBe(400);
+      }
+
+      const unchanged = await Event.findById(upcomingEvt._id);
+      expect(unchanged.seatsAvailable).toBe(30);
+    });
+  });
 });
