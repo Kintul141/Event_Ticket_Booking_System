@@ -1,0 +1,244 @@
+// Integration tests for admin event CRUD, RBAC guards, validation, and duplicate eventCode rules.
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test_jwt_secret_key';
+
+const request = require('supertest');
+const bcrypt = require('bcrypt');
+const mongoose = require('mongoose');
+const app = require('../../app');
+const User = require('../../models/User');
+const { Event } = require('../../models/Event');
+const Booking = require('../../models/Booking');
+const { signToken } = require('../../utils/jwt');
+const { connectTestDB, clearTestDB, disconnectTestDB } = require('../helpers/testDb');
+
+const futureDate = (daysAhead = 7) => new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000).toISOString();
+const pastDate = (daysAgo = 2) => new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
+
+describe('Events API — Admin CRUD (/api/events)', () => {
+  let adminUser;
+  let normalUser;
+  let adminToken;
+  let userToken;
+
+  beforeAll(async () => {
+    await connectTestDB();
+  });
+
+  beforeEach(async () => {
+    await clearTestDB();
+
+    const passwordHash = await bcrypt.hash('password123', 10);
+    adminUser = await User.create({
+      name: 'Admin User',
+      email: 'admin@example.com',
+      passwordHash,
+      role: 'admin',
+    });
+    normalUser = await User.create({
+      name: 'Regular User',
+      email: 'user@example.com',
+      passwordHash,
+      role: 'user',
+    });
+
+    adminToken = signToken({ userId: adminUser._id.toString(), role: 'admin' });
+    userToken = signToken({ userId: normalUser._id.toString(), role: 'user' });
+  });
+
+  afterAll(async () => {
+    await disconnectTestDB();
+  });
+
+  const buildEventPayload = (overrides = {}) => ({
+    eventCode: 'EVT-2026-01',
+    name: 'Rock Night Live',
+    venue: 'City Arena',
+    category: 'concert',
+    dateTime: futureDate(10),
+    ticketPrice: 49.99,
+    seatsAvailable: 100,
+    ...overrides,
+  });
+
+  describe('POST /api/events', () => {
+    it('allows admin to create an event and normalizes eventCode to uppercase', async () => {
+      const payload = buildEventPayload({ eventCode: 'evt-rock-01' });
+
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(payload);
+
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+      expect(res.body.event).toMatchObject({
+        eventCode: 'EVT-ROCK-01',
+        name: 'Rock Night Live',
+        venue: 'City Arena',
+        category: 'concert',
+        ticketPrice: 49.99,
+        seatsAvailable: 100,
+        createdBy: adminUser._id.toString(),
+      });
+    });
+
+    it('rejects unauthenticated requests with 401 and non-admin users with 403', async () => {
+      const payload = buildEventPayload();
+
+      const unauthRes = await request(app).post('/api/events').send(payload);
+      expect(unauthRes.status).toBe(401);
+
+      const userRes = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(payload);
+      expect(userRes.status).toBe(403);
+    });
+
+    it('rejects duplicate eventCode with 409 Conflict', async () => {
+      await Event.create({
+        ...buildEventPayload({ eventCode: 'DUP-101' }),
+        createdBy: adminUser._id,
+      });
+
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(buildEventPayload({ eventCode: 'dup-101' }));
+
+      expect(res.status).toBe(409);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/eventCode|event code/i);
+    });
+
+    it('rejects past dateTime, invalid category, negative price, or non-integer seats with 400', async () => {
+      const pastRes = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(buildEventPayload({ eventCode: 'PAST-01', dateTime: pastDate(1) }));
+      expect(pastRes.status).toBe(400);
+
+      const categoryRes = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(buildEventPayload({ eventCode: 'CAT-01', category: 'festival' }));
+      expect(categoryRes.status).toBe(400);
+
+      const priceRes = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(buildEventPayload({ eventCode: 'PRICE-01', ticketPrice: -10 }));
+      expect(priceRes.status).toBe(400);
+
+      const seatsRes = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(buildEventPayload({ eventCode: 'SEAT-01', seatsAvailable: 12.5 }));
+      expect(seatsRes.status).toBe(400);
+    });
+  });
+
+  describe('PUT /api/events/:id', () => {
+    it('allows admin to update an existing event', async () => {
+      const created = await Event.create({
+        ...buildEventPayload({ eventCode: 'UPD-01' }),
+        createdBy: adminUser._id,
+      });
+
+      const res = await request(app)
+        .put(`/api/events/${created._id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Rock Night Finale', ticketPrice: 75 });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.event).toMatchObject({
+        eventCode: 'UPD-01',
+        name: 'Rock Night Finale',
+        ticketPrice: 75,
+      });
+    });
+
+    it('rejects non-admin users with 403 and duplicate eventCode on update with 409', async () => {
+      await Event.create({
+        ...buildEventPayload({ eventCode: 'CODE-A' }),
+        createdBy: adminUser._id,
+      });
+      const second = await Event.create({
+        ...buildEventPayload({ eventCode: 'CODE-B' }),
+        createdBy: adminUser._id,
+      });
+
+      const userRes = await request(app)
+        .put(`/api/events/${second._id}`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ name: 'Blocked Update' });
+      expect(userRes.status).toBe(403);
+
+      const dupRes = await request(app)
+        .put(`/api/events/${second._id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ eventCode: 'code-a' });
+      expect(dupRes.status).toBe(409);
+      expect(dupRes.body.success).toBe(false);
+    });
+
+    it('returns 400 for invalid ObjectId and 404 when event is not found', async () => {
+      const badIdRes = await request(app)
+        .put('/api/events/not-a-valid-id')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Updated' });
+      expect(badIdRes.status).toBe(400);
+
+      const missingId = new mongoose.Types.ObjectId();
+      const notFoundRes = await request(app)
+        .put(`/api/events/${missingId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Updated' });
+      expect(notFoundRes.status).toBe(404);
+    });
+  });
+
+  describe('DELETE /api/events/:id', () => {
+    it('allows admin to delete an event without confirmed bookings', async () => {
+      const created = await Event.create({
+        ...buildEventPayload({ eventCode: 'DEL-01' }),
+        createdBy: adminUser._id,
+      });
+
+      const res = await request(app)
+        .delete(`/api/events/${created._id}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(await Event.findById(created._id)).toBeNull();
+    });
+
+    it('blocks non-admin deletion with 403 and blocks deleting event with confirmed bookings with 409', async () => {
+      const created = await Event.create({
+        ...buildEventPayload({ eventCode: 'DEL-BOOKED' }),
+        createdBy: adminUser._id,
+      });
+      await Booking.create({
+        user: normalUser._id,
+        event: created._id,
+        tickets: 2,
+        unitPrice: 49.99,
+        totalPrice: 99.98,
+        status: 'confirmed',
+      });
+
+      const userRes = await request(app)
+        .delete(`/api/events/${created._id}`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(userRes.status).toBe(403);
+
+      const conflictRes = await request(app)
+        .delete(`/api/events/${created._id}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(conflictRes.status).toBe(409);
+      expect(await Event.findById(created._id)).not.toBeNull();
+    });
+  });
+});
