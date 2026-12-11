@@ -1,7 +1,8 @@
 const User = require('../models/User');
-const { hashPassword } = require('../utils/password');
+const { hashPassword, comparePassword } = require('../utils/password');
 const { signToken } = require('../utils/jwt');
 const {
+  AuthenticationError,
   ValidationError,
   ConflictError,
   ForbiddenError,
@@ -55,6 +56,50 @@ const validateRegistrationInput = (payload) => {
 };
 
 /**
+ * Builds the safe user + JWT response shared by register and login flows.
+ * @param {object} user - Mongoose User document.
+ * @returns {{ user: object, token: string }} Safe user payload and signed JWT.
+ */
+const buildAuthResponse = (user) => {
+  const token = signToken({
+    userId: user._id.toString(),
+    role: user.role,
+  });
+
+  return {
+    user: typeof user.toJSON === 'function' ? user.toJSON() : user,
+    token,
+  };
+};
+
+/**
+ * Validates and normalizes login credentials while blocking non-string payloads.
+ * @param {object} payload - Raw login input.
+ * @returns {{ email: string, password: string }} Sanitized credentials.
+ */
+const validateLoginInput = (payload) => {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new ValidationError('Invalid login payload');
+  }
+
+  const { email, password } = payload;
+
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    throw new ValidationError('Email and password must be valid strings');
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!EMAIL_REGEX.test(normalizedEmail) || password.length === 0) {
+    throw new ValidationError('Please provide a valid email and password');
+  }
+
+  return {
+    email: normalizedEmail,
+    password,
+  };
+};
+
+/**
  * Registers a standard user account with bcrypt hashing and returns safe user details + JWT.
  * @param {object} payload - Registration payload ({ name, email, password }).
  * @returns {Promise<{ user: object, token: string }>} Created user and JWT token.
@@ -76,17 +121,31 @@ const registerUser = async (payload) => {
     role: 'user',
   });
 
-  const token = signToken({
-    userId: user._id.toString(),
-    role: user.role,
-  });
+  return buildAuthResponse(user);
+};
 
-  return {
-    user: typeof user.toJSON === 'function' ? user.toJSON() : user,
-    token,
-  };
+/**
+ * Authenticates an existing user and returns safe user details + JWT.
+ * @param {object} payload - Login payload ({ email, password }).
+ * @returns {Promise<{ user: object, token: string }>} Authenticated user and JWT token.
+ */
+const loginUser = async (payload) => {
+  const { email, password } = validateLoginInput(payload);
+
+  const user = await User.findOne({ email }).select('+passwordHash');
+  if (!user) {
+    throw new AuthenticationError('Invalid email or password');
+  }
+
+  const isPasswordValid = await comparePassword(password, user.passwordHash);
+  if (!isPasswordValid) {
+    throw new AuthenticationError('Invalid email or password');
+  }
+
+  return buildAuthResponse(user);
 };
 
 module.exports = {
   registerUser,
+  loginUser,
 };

@@ -1,5 +1,5 @@
 const asyncHandler = require('../utils/asyncHandler');
-const { registerUser } = require('../services/authService');
+const { registerUser, loginUser } = require('../services/authService');
 
 /**
  * Handles POST /api/auth/register.
@@ -14,6 +14,20 @@ const register = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * Handles POST /api/auth/login.
+ */
+const login = asyncHandler(async (req, res) => {
+  const { user, token } = await loginUser(req.body);
+
+  res.status(200).json({
+    success: true,
+    user,
+    token,
+  });
+});
+
 module.exports = {
   register,
+  login,
 };
