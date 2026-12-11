@@ -9,6 +9,7 @@ const {
   deleteEventHandler,
   addSeatsHandler,
 } = require('../controllers/eventController');
+const { bookTicketsHandler } = require('../controllers/bookingController');
 
 const router = express.Router();
 
@@ -20,5 +21,6 @@ router.post('/', requireAdmin, createEventHandler);
 router.put('/:id', requireAdmin, updateEventHandler);
 router.delete('/:id', requireAdmin, deleteEventHandler);
 router.post('/:id/add-seats', requireAdmin, addSeatsHandler);
+router.post('/:id/book', bookTicketsHandler);
 
 module.exports = router;

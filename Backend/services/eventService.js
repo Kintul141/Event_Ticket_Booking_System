@@ -1,7 +1,7 @@
 // Event business logic for admin CRUD, upcoming listing, search filtering, and seat additions.
-const mongoose = require('mongoose');
 const { Event, EVENT_CATEGORIES } = require('../models/Event');
 const Booking = require('../models/Booking');
+const { roundCurrency, ensureValidObjectId } = require('../utils/validationHelpers');
 const {
   ValidationError,
   NotFoundError,
@@ -22,15 +22,7 @@ const ALLOWED_SEARCH_PARAMS = new Set([
   'includePast',
 ]);
 
-const roundPrice = (price) => Math.round(price * 100) / 100;
-
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-const ensureValidObjectId = (id, label = 'event ID') => {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    throw new ValidationError(`Invalid ${label}`);
-  }
-};
 
 const parseNonEmptyString = (value, fieldName) => {
   if (typeof value !== 'string' || value.trim().length === 0) {
@@ -65,7 +57,7 @@ const parseTicketPrice = (value) => {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
     throw new ValidationError('ticketPrice must be a non-negative number');
   }
-  return roundPrice(value);
+  return roundCurrency(value);
 };
 
 const parseSeatsAvailable = (value) => {
@@ -128,7 +120,7 @@ const createEvent = async (payload, adminUserId) => {
 };
 
 const updateEvent = async (eventId, payload) => {
-  ensureValidObjectId(eventId);
+  ensureValidObjectId(eventId, 'event ID');
   const existing = await Event.findById(eventId);
   if (!existing) {
     throw new NotFoundError('Event not found');
@@ -146,7 +138,7 @@ const updateEvent = async (eventId, payload) => {
 };
 
 const deleteEvent = async (eventId) => {
-  ensureValidObjectId(eventId);
+  ensureValidObjectId(eventId, 'event ID');
   const existing = await Event.findById(eventId);
   if (!existing) {
     throw new NotFoundError('Event not found');
@@ -279,7 +271,7 @@ const searchEvents = async (query = {}, userRole = 'user') => {
 };
 
 const addSeatsToEvent = async (eventId, payload) => {
-  ensureValidObjectId(eventId);
+  ensureValidObjectId(eventId, 'event ID');
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw new ValidationError('Invalid seat addition payload');
   }
