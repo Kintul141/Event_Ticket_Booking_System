@@ -5,12 +5,12 @@ const mongoose = require('mongoose');
  * @param {string} [uri=process.env.MONGODB_URI] - MongoDB connection string.
  * @returns {Promise<typeof mongoose>} Active Mongoose connection instance.
  */
-const connectDB = async (uri = process.env.MONGODB_URI) => {
+const connectDB = async (uri = process.env.MONGODB_URI, options = {}) => {
   if (!uri) {
     throw new Error('MONGODB_URI is required');
   }
 
-  return mongoose.connect(uri);
+  return mongoose.connect(uri, options);
 };
 
 /**
