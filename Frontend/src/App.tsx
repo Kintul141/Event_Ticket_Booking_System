@@ -1,12 +1,55 @@
-// Root application shell placeholder for initial scaffold verification.
+// Root application router, global providers, and route guards.
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from './components/auth/RouteGuards';
+import { AppLayout } from './components/layout/AppLayout';
+import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
+import { LandingPage } from './pages/LandingPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <section className="mx-auto max-w-4xl px-4 py-12">
+      <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+    </section>
+  );
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<LandingPage />} />
+
+        <Route element={<PublicOnlyRoute />}>
+          <Route path="/login" element={<PlaceholderPage title="Sign In" />} />
+          <Route path="/register" element={<PlaceholderPage title="Create Account" />} />
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/events" element={<PlaceholderPage title="Upcoming Events" />} />
+          <Route path="/bookings" element={<PlaceholderPage title="My Bookings" />} />
+        </Route>
+
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<PlaceholderPage title="Admin Dashboard" />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
+
 export function App() {
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <section className="rounded-2xl bg-white p-8 shadow-sm border border-slate-200 text-center">
-        <h1 className="text-2xl font-bold text-slate-900">EventPass</h1>
-        <p className="mt-2 text-sm text-slate-600">Event Ticket Booking System</p>
-      </section>
-    </main>
+    <BrowserRouter>
+      <ToastProvider>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </ToastProvider>
+    </BrowserRouter>
   );
 }
 
