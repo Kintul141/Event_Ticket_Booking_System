@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { EventsPage } from './pages/EventsPage';
@@ -31,7 +32,7 @@ export function AppRoutes() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/events" element={<EventsPage />} />
-          <Route path="/bookings" element={<PlaceholderPage title="My Bookings" />} />
+          <Route path="/bookings" element={<MyBookingsPage />} />
         </Route>
 
         <Route element={<AdminRoute />}>
