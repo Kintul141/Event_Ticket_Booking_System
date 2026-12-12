@@ -10,14 +10,7 @@ import { MyBookingsPage } from './pages/MyBookingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { EventsPage } from './pages/EventsPage';
-
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <section className="mx-auto max-w-4xl px-4 py-12">
-      <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
-    </section>
-  );
-}
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 
 export function AppRoutes() {
   return (
@@ -36,7 +29,7 @@ export function AppRoutes() {
         </Route>
 
         <Route element={<AdminRoute />}>
-          <Route path="/admin" element={<PlaceholderPage title="Admin Dashboard" />} />
+          <Route path="/admin" element={<AdminDashboardPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
