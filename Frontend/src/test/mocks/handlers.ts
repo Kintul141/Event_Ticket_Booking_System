@@ -80,6 +80,48 @@ export const handlers = [
     return HttpResponse.json({ success: true, events: [mockEvents[0]] });
   }),
 
+  http.post(`${API_BASE_URL}/events`, async ({ request }) => {
+    const body = (await request.json()) as Omit<EventItem, '_id'>;
+    return HttpResponse.json(
+      {
+        success: true,
+        event: {
+          _id: 'evt-created',
+          ...body,
+        },
+      },
+      { status: 201 }
+    );
+  }),
+
+  http.put(`${API_BASE_URL}/events/:id`, async ({ params, request }) => {
+    const body = (await request.json()) as Partial<EventItem>;
+    const existing = mockEvents.find((e) => e._id === params.id) ?? mockEvents[0];
+    return HttpResponse.json({
+      success: true,
+      event: {
+        ...existing,
+        ...body,
+      },
+    });
+  }),
+
+  http.delete(`${API_BASE_URL}/events/:id`, () => {
+    return HttpResponse.json({ success: true, message: 'Event deleted successfully' });
+  }),
+
+  http.post(`${API_BASE_URL}/events/:id/add-seats`, async ({ params, request }) => {
+    const body = (await request.json()) as { seats: number };
+    const existing = mockEvents.find((e) => e._id === params.id) ?? mockEvents[0];
+    return HttpResponse.json({
+      success: true,
+      event: {
+        ...existing,
+        seatsAvailable: existing.seatsAvailable + body.seats,
+      },
+    });
+  }),
+
   http.post(`${API_BASE_URL}/events/:id/book`, async ({ params, request }) => {
     const body = (await request.json()) as { tickets: number };
     const event = mockEvents.find((e) => e._id === params.id) ?? mockEvents[0];
