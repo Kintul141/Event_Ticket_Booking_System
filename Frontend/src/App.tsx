@@ -8,6 +8,7 @@ import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { EventsPage } from './pages/EventsPage';
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -29,7 +30,7 @@ export function AppRoutes() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/events" element={<PlaceholderPage title="Upcoming Events" />} />
+          <Route path="/events" element={<EventsPage />} />
           <Route path="/bookings" element={<PlaceholderPage title="My Bookings" />} />
         </Route>
 
