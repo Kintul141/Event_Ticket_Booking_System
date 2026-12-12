@@ -113,6 +113,15 @@ describe('MyBookingsPage & BookingCard', () => {
 
     const pastCard = screen.getByText('Past Match').closest('article')!;
     expect(within(pastCard).getByText('Event started — non-cancellable')).toBeInTheDocument();
+
+    const user = userEvent.setup();
+    const tabGroup = screen.getByRole('group', { name: 'Filter bookings by status' });
+    await user.click(within(tabGroup).getByRole('button', { name: /Cancelled/i }));
+    expect(screen.getByText('Cancelled Show')).toBeInTheDocument();
+    expect(screen.queryByText('Upcoming Concert')).not.toBeInTheDocument();
+
+    await user.click(within(tabGroup).getByRole('button', { name: /All/i }));
+    expect(screen.getByText('Upcoming Concert')).toBeInTheDocument();
   });
 
   it('cancels an eligible booking after ConfirmDialog confirmation and updates UI', async () => {

@@ -1,15 +1,33 @@
-// Authenticated user bookings page with eligible-only cancellation and ConfirmDialog.
-import { useState } from 'react';
+// Authenticated user bookings page with summary filters, eligible-only cancellation, and ConfirmDialog.
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Ticket } from 'lucide-react';
+import { CalendarDays, Ticket } from 'lucide-react';
 import { BookingCard } from '../components/bookings/BookingCard';
+import { AtmosphericBackdrop } from '../components/layout/AtmosphericBackdrop';
 import { Button, ConfirmDialog, EmptyState, Skeleton } from '../components/ui';
 import { useBookings } from '../hooks/useBookings';
 import type { BookingItem } from '../types/booking';
 
+type StatusTab = 'all' | 'confirmed' | 'cancelled';
+
 export function MyBookingsPage() {
   const { bookings, isLoading, error, cancellingId, refetch, cancelBooking } = useBookings();
   const [bookingToCancel, setBookingToCancel] = useState<BookingItem | null>(null);
+  const [statusFilter, setStatusFilter] = useState<StatusTab>('all');
+
+  const counts = useMemo(
+    () => ({
+      all: bookings.length,
+      confirmed: bookings.filter((b) => b.status === 'confirmed').length,
+      cancelled: bookings.filter((b) => b.status === 'cancelled').length,
+    }),
+    [bookings]
+  );
+
+  const visibleBookings = useMemo(() => {
+    if (statusFilter === 'all') return bookings;
+    return bookings.filter((booking) => booking.status === statusFilter);
+  }, [bookings, statusFilter]);
 
   const selectedEventName =
     bookingToCancel?.event && typeof bookingToCancel.event === 'object'
@@ -27,15 +45,23 @@ export function MyBookingsPage() {
   return (
     <div>
       <section className="relative overflow-hidden bg-navy-900 text-white">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-indigo-600/35 via-violet-600/35 to-pink-500/30"
-        />
-        <div className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">My Bookings</h1>
-          <p className="mt-2 text-sm text-slate-300 sm:text-base">
-            Review your ticket confirmations, price snapshots, and manage upcoming cancellations.
-          </p>
+        <AtmosphericBackdrop imageOpacityClass="opacity-25" />
+
+        <div className="relative mx-auto flex max-w-5xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-6 lg:px-8">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">My Bookings</h1>
+            <p className="mt-2 text-sm text-slate-300 sm:text-base">
+              Review your ticket confirmations, price snapshots, and manage upcoming cancellations.
+            </p>
+          </div>
+
+          <Link
+            to="/events"
+            className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition-colors"
+          >
+            <CalendarDays className="h-4 w-4 text-indigo-300" aria-hidden="true" />
+            Discover Events
+          </Link>
         </div>
       </section>
 
@@ -79,14 +105,58 @@ export function MyBookingsPage() {
             }
           />
         ) : (
-          <div className="space-y-4">
-            {bookings.map((booking) => (
-              <BookingCard
-                key={booking._id}
-                booking={booking}
-                onRequestCancel={setBookingToCancel}
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter bookings by status">
+                {(['all', 'confirmed', 'cancelled'] as const).map((tab) => {
+                  const active = statusFilter === tab;
+                  const label = tab.charAt(0).toUpperCase() + tab.slice(1);
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setStatusFilter(tab)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        active
+                          ? 'bg-indigo-600 text-white shadow-sm'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      <span>{label}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[11px] ${
+                          active ? 'bg-white/20 text-white' : 'bg-white text-slate-700'
+                        }`}
+                      >
+                        {counts[tab]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {visibleBookings.length === 0 ? (
+              <EmptyState
+                title={`No ${statusFilter} bookings`}
+                description="Switch to All bookings to view your complete ticket history."
+                action={
+                  <Button variant="secondary" onClick={() => setStatusFilter('all')}>
+                    Show All Bookings
+                  </Button>
+                }
               />
-            ))}
+            ) : (
+              <div className="space-y-4">
+                {visibleBookings.map((booking) => (
+                  <BookingCard
+                    key={booking._id}
+                    booking={booking}
+                    onRequestCancel={setBookingToCancel}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

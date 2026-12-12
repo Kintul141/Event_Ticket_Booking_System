@@ -4,6 +4,7 @@ import { Pencil, Plus, PlusCircle, ShieldCheck, Trash2 } from 'lucide-react';
 import { eventsApi } from '../api/eventsApi';
 import { AddSeatsModal } from '../components/admin/AddSeatsModal';
 import { EventFormModal } from '../components/admin/EventFormModal';
+import { AtmosphericBackdrop } from '../components/layout/AtmosphericBackdrop';
 import { Badge, Button, ConfirmDialog, EmptyState, Skeleton } from '../components/ui';
 import { useToast } from '../context/ToastContext';
 import { getApiErrorMessage } from '../types/api';
@@ -85,10 +86,7 @@ export function AdminDashboardPage() {
   return (
     <div>
       <section className="relative overflow-hidden bg-navy-900 text-white">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-indigo-600/35 via-violet-600/35 to-pink-500/30"
-        />
+        <AtmosphericBackdrop imageOpacityClass="opacity-25" />
         <div className="relative mx-auto flex max-w-7xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-indigo-200 ring-1 ring-white/15">

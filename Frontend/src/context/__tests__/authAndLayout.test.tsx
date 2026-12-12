@@ -107,6 +107,7 @@ describe('AuthContext, Route Guards & Layout', () => {
   it('renders LandingPage and 404 NotFoundPage for unknown routes', () => {
     const { unmount } = renderRoutesAt('/');
     expect(screen.getByRole('heading', { name: /discover unforgettable events/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /indie rock concert night/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Create Free Account' })).toBeInTheDocument();
     unmount();
 

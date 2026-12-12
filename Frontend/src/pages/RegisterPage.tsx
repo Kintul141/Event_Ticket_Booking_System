@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { UserPlus } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
+import { AtmosphericBackdrop } from '../components/layout/AtmosphericBackdrop';
 import { Button, Input } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -34,10 +35,12 @@ export function RegisterPage() {
   };
 
   return (
-    <section className="mx-auto flex max-w-md flex-col justify-center px-4 py-12 sm:py-16">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <section className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-navy-900 px-4 py-12 sm:px-6">
+      <AtmosphericBackdrop imageOpacityClass="opacity-35" />
+
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/20 bg-white/95 p-6 shadow-2xl backdrop-blur-sm sm:p-8">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500 text-white shadow-sm">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500 text-white shadow-md">
             <UserPlus className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Create Account</h1>

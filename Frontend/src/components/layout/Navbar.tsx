@@ -23,13 +23,13 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800 bg-navy-900 text-white shadow-sm">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-900/90 text-white backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           to={isAuthenticated ? '/events' : '/'}
           className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-lg"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500 shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500 shadow-sm ring-1 ring-white/20">
             <Ticket className="h-5 w-5 text-white" aria-hidden="true" />
           </span>
           <span>EventPass</span>
@@ -52,11 +52,17 @@ export function Navbar() {
                   Admin
                 </NavLink>
               )}
-              <div className="ml-3 flex items-center gap-3 border-l border-slate-700 pl-4">
-                <span className="text-sm text-slate-300">
-                  {user?.name}
+              <div className="ml-3 flex items-center gap-3 border-l border-white/15 pl-4">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-sm text-slate-200">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-bold text-white"
+                  >
+                    {user?.name?.charAt(0).toUpperCase() || 'U'}
+                  </span>
+                  <span>{user?.name}</span>
                   {isAdmin && (
-                    <span className="ml-1.5 rounded-full bg-indigo-500/20 px-2 py-0.5 text-xs font-semibold text-indigo-300">
+                    <span className="rounded-full bg-indigo-500/25 px-2 py-0.5 text-xs font-semibold text-indigo-200">
                       Admin
                     </span>
                   )}
@@ -64,7 +70,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-white/15 hover:text-white transition-colors"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                   Logout
@@ -78,7 +84,7 @@ export function Navbar() {
               </NavLink>
               <Link
                 to="/register"
-                className="rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition-opacity"
+                className="rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 px-4 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-white/15 hover:opacity-95 transition-opacity"
               >
                 Get Started
               </Link>

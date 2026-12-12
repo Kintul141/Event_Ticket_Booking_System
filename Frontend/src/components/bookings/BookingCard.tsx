@@ -24,7 +24,11 @@ export function BookingCard({ booking, onRequestCancel }: BookingCardProps) {
   const canCancel = isConfirmed && !hasStarted;
 
   return (
-    <article className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center">
+    <article
+      className={`flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 border-l-4 bg-white p-5 shadow-sm transition-all hover:border-slate-300 hover:shadow-md sm:flex-row sm:items-center ${
+        isConfirmed ? 'border-l-emerald-500' : 'border-l-slate-300'
+      }`}
+    >
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={isConfirmed ? 'success' : 'danger'}>{booking.status}</Badge>

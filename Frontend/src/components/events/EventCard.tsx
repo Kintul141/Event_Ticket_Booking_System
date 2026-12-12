@@ -22,6 +22,13 @@ const SEAT_BAR_COLORS: Record<SeatHealthLevel, string> = {
   low: 'bg-rose-500',
 };
 
+const CATEGORY_TOP_STRIPE: Record<EventItem['category'], string> = {
+  concert: 'bg-violet-500',
+  conference: 'bg-blue-500',
+  sports: 'bg-emerald-500',
+  theatre: 'bg-rose-500',
+};
+
 export function EventCard({ event, initialSeats, onBookClick }: EventCardProps) {
   const isSoldOut = event.seatsAvailable === 0;
   const hasStarted = isEventPast(event.dateTime);
@@ -37,7 +44,9 @@ export function EventCard({ event, initialSeats, onBookClick }: EventCardProps) 
       : undefined;
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg">
+      <div className={`h-1.5 w-full ${CATEGORY_TOP_STRIPE[event.category]}`} aria-hidden="true" />
+      <div className="flex flex-1 flex-col justify-between p-5">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -109,6 +118,7 @@ export function EventCard({ event, initialSeats, onBookClick }: EventCardProps) 
             Book
           </Button>
         </span>
+      </div>
       </div>
     </article>
   );

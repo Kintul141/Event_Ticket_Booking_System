@@ -127,6 +127,16 @@ describe('EventsPage, EventCard & BookingModal', () => {
     expect(await screen.findByText('Indie Rock Live')).toBeInTheDocument();
     expect(screen.getByText('React India Summit')).toBeInTheDocument();
 
+    const quickFilterGroup = screen.getByRole('group', { name: 'Quick category filter' });
+    await user.click(within(quickFilterGroup).getByRole('button', { name: 'Concerts' }));
+    await waitFor(() => {
+      expect(screen.queryByText('React India Summit')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Indie Rock Live')).toBeInTheDocument();
+
+    await user.click(within(quickFilterGroup).getByRole('button', { name: 'All' }));
+    expect(await screen.findByText('React India Summit')).toBeInTheDocument();
+
     await user.type(screen.getByLabelText('Search Event'), 'Rock');
 
     await waitFor(() => {
