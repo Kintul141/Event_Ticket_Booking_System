@@ -5,7 +5,9 @@ import { AppLayout } from './components/layout/AppLayout';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { LandingPage } from './pages/LandingPage';
+import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { RegisterPage } from './pages/RegisterPage';
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -22,8 +24,8 @@ export function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
 
         <Route element={<PublicOnlyRoute />}>
-          <Route path="/login" element={<PlaceholderPage title="Sign In" />} />
-          <Route path="/register" element={<PlaceholderPage title="Create Account" />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
         </Route>
 
         <Route element={<ProtectedRoute />}>
