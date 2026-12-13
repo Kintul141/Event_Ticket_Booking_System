@@ -87,7 +87,7 @@ describe('AuthContext, Route Guards & Layout', () => {
 
     const { unmount } = renderRoutesAt('/admin');
     expect(screen.getByRole('heading', { name: 'Upcoming Events' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument();
     unmount();
 
     localStorage.setItem(TOKEN_STORAGE_KEY, 'admin-token');
@@ -96,12 +96,15 @@ describe('AuthContext, Route Guards & Layout', () => {
       JSON.stringify({ _id: 'a1', name: 'Admin', email: 'admin@example.com', role: 'admin' })
     );
 
-    renderRoutesAt('/admin');
+    const { unmount: unmountAdmin } = renderRoutesAt('/events');
     expect(screen.getByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Events' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'My Bookings' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Logout' }));
     expect(screen.getByRole('heading', { name: 'Sign In' })).toBeInTheDocument();
+    unmountAdmin();
   });
 
   it('renders LandingPage and 404 NotFoundPage for unknown routes', () => {

@@ -116,14 +116,21 @@ describe('AdminDashboardPage, EventFormModal & AddSeatsModal', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
-  it('adds seats via AddSeatsModal and validates integer >= 1', async () => {
+  it('adds seats via AddSeatsModal, tracks Full House summary, and validates integer >= 1', async () => {
     const user = userEvent.setup();
     renderAdminRoute();
 
-    expect(await screen.findAllByText('Indie Rock Live')).not.toHaveLength(0);
+    expect(await screen.findByText('Indie Rock Live')).toBeInTheDocument();
+    const summarySection = screen.getByRole('region', { name: 'Event inventory summary' });
+    expect(within(summarySection).getAllByText('Full House').length).toBeGreaterThan(0);
 
-    const row = screen.getAllByText('Indie Rock Live')[0].closest('tr')!;
-    await user.click(within(row).getByRole('button', { name: 'Add Seats' }));
+    const card = screen.getByText('Indie Rock Live').closest('article')!;
+    expect(within(card).getByText('80 seats left')).toBeInTheDocument();
+
+    const fullHouseCard = screen.getByText('React India Summit').closest('article')!;
+    expect(within(fullHouseCard).getByText('Full House')).toBeInTheDocument();
+
+    await user.click(within(card).getByRole('button', { name: 'Add Seats' }));
 
     const dialog = screen.getByRole('dialog', { name: /add seats — indie rock live/i });
     const seatsInput = within(dialog).getByLabelText('Seats to Add');
@@ -139,7 +146,7 @@ describe('AdminDashboardPage, EventFormModal & AddSeatsModal', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(screen.getByText('Added 20 seats to Indie Rock Live.')).toBeInTheDocument();
-    expect(within(row).getByText('100')).toBeInTheDocument();
+    expect(within(card).getByText('100 seats left')).toBeInTheDocument();
   });
 
   it('deletes an event after ConfirmDialog confirmation and handles 409 conflict', async () => {

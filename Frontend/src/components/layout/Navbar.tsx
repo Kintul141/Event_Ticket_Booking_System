@@ -1,7 +1,7 @@
-// Responsive light-frosted navigation bar with violet accents and role-aware links.
+// Responsive light-frosted navigation bar with strict Admin vs User navigation separation.
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { CalendarDays, LogOut, Menu, ShieldCheck, Ticket, X } from 'lucide-react';
+import { CalendarDays, LayoutDashboard, LogOut, Menu, Ticket, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
@@ -16,6 +16,8 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
 
+  const homePath = isAdmin ? '/admin' : isAuthenticated ? '/events' : '/';
+
   const handleLogout = () => {
     logout();
     setMobileOpen(false);
@@ -26,7 +28,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 text-slate-900 backdrop-blur-md shadow-[0_1px_12px_rgba(15,23,42,0.04)]">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
-          to={isAuthenticated ? '/events' : '/'}
+          to={homePath}
           className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-lg"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 shadow-sm">
@@ -38,20 +40,24 @@ export function Navbar() {
         <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
           {isAuthenticated ? (
             <>
-              <NavLink to="/events" className={navLinkClasses}>
-                <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                Events
-              </NavLink>
-              <NavLink to="/bookings" className={navLinkClasses}>
-                <Ticket className="h-4 w-4" aria-hidden="true" />
-                My Bookings
-              </NavLink>
-              {isAdmin && (
+              {isAdmin ? (
                 <NavLink to="/admin" className={navLinkClasses}>
-                  <ShieldCheck className="h-4 w-4 text-violet-600" aria-hidden="true" />
-                  Admin
+                  <LayoutDashboard className="h-4 w-4 text-violet-600" aria-hidden="true" />
+                  Dashboard
                 </NavLink>
+              ) : (
+                <>
+                  <NavLink to="/events" className={navLinkClasses}>
+                    <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                    Events
+                  </NavLink>
+                  <NavLink to="/bookings" className={navLinkClasses}>
+                    <Ticket className="h-4 w-4" aria-hidden="true" />
+                    My Bookings
+                  </NavLink>
+                </>
               )}
+
               <div className="ml-3 flex items-center gap-3 border-l border-slate-200 pl-4">
                 <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-sm text-slate-700">
                   <span
@@ -111,28 +117,31 @@ export function Navbar() {
         <div className="border-t border-slate-200 bg-white px-4 py-3 space-y-2 md:hidden">
           {isAuthenticated ? (
             <>
-              <NavLink
-                to="/events"
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) => `block ${navLinkClasses({ isActive })}`}
-              >
-                Events
-              </NavLink>
-              <NavLink
-                to="/bookings"
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) => `block ${navLinkClasses({ isActive })}`}
-              >
-                My Bookings
-              </NavLink>
-              {isAdmin && (
+              {isAdmin ? (
                 <NavLink
                   to="/admin"
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) => `block ${navLinkClasses({ isActive })}`}
                 >
-                  Admin
+                  Dashboard
                 </NavLink>
+              ) : (
+                <>
+                  <NavLink
+                    to="/events"
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) => `block ${navLinkClasses({ isActive })}`}
+                  >
+                    Events
+                  </NavLink>
+                  <NavLink
+                    to="/bookings"
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) => `block ${navLinkClasses({ isActive })}`}
+                  >
+                    My Bookings
+                  </NavLink>
+                </>
               )}
               <div className="border-t border-slate-200 pt-2 flex items-center justify-between">
                 <span className="text-sm font-medium text-slate-700">{user?.name}</span>

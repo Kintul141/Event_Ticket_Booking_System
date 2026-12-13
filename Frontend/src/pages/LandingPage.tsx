@@ -47,7 +47,8 @@ const CATEGORIES = [
 ];
 
 export function LandingPage() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
+  const authenticatedTarget = isAdmin ? '/admin' : '/events';
 
   return (
     <div className="bg-white">
@@ -77,21 +78,31 @@ export function LandingPage() {
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               {isAuthenticated ? (
-                <>
+                isAdmin ? (
                   <Link
-                    to="/events"
+                    to="/admin"
                     className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-violet-200 transition-all hover:-translate-y-0.5 hover:shadow-lg"
                   >
-                    Browse Upcoming Events
+                    Open Admin Dashboard
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
-                  <Link
-                    to="/bookings"
-                    className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-slate-50"
-                  >
-                    My Bookings
-                  </Link>
-                </>
+                ) : (
+                  <>
+                    <Link
+                      to="/events"
+                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-violet-200 transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                    >
+                      Browse Upcoming Events
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                    <Link
+                      to="/bookings"
+                      className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-slate-50"
+                    >
+                      My Bookings
+                    </Link>
+                  </>
+                )
               ) : (
                 <>
                   <Link
@@ -172,10 +183,10 @@ export function LandingPage() {
                   <span className="text-lg font-bold text-violet-700">₹1,499</span>
                 </div>
                 <Link
-                  to={isAuthenticated ? '/events' : '/register'}
+                  to={isAuthenticated ? authenticatedTarget : '/register'}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-violet-700 transition-colors"
                 >
-                  {isAuthenticated ? 'Book Now' : 'Join & Book'}
+                  {isAdmin ? 'Manage Events' : isAuthenticated ? 'Book Now' : 'Join & Book'}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
@@ -196,7 +207,7 @@ export function LandingPage() {
                 return (
                   <Link
                     key={category.label}
-                    to={isAuthenticated ? '/events' : '/login'}
+                    to={isAuthenticated ? authenticatedTarget : '/login'}
                     className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ring-1 transition-transform hover:-translate-y-0.5 ${category.accent}`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />

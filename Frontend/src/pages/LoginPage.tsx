@@ -17,8 +17,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const redirectTo =
-    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/events';
+  const fromPath =
+    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
 
   const {
     register,
@@ -33,7 +33,9 @@ export function LoginPage() {
     try {
       const loggedInUser = await login(values);
       toast.success(`Welcome back, ${loggedInUser.name}!`);
-      navigate(redirectTo, { replace: true });
+      const destination =
+        loggedInUser.role === 'admin' ? '/admin' : fromPath || '/events';
+      navigate(destination, { replace: true });
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Unable to sign in'));
     }
