@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "seed:admin": "node scripts/seedAdmin.js",
+    "seed:events": "node scripts/seedEvents.js",
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage"
   },
