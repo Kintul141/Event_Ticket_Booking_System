@@ -1,4 +1,4 @@
-// Express application wiring for middleware, routes, and error handling.
+// Express application wiring for middleware, normalized CORS, routes, and error handling.
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
@@ -9,11 +9,37 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || '*',
-  })
-);
+const normalizeOrigin = (value) => value.trim().replace(/\/+$/, '');
+
+const corsOptions = {
+  origin(requestOrigin, callback) {
+    const raw = process.env.CLIENT_URL;
+    if (!raw || raw.trim() === '*') {
+      return callback(null, true);
+    }
+
+    // Allow requests without an Origin header (e.g. curl, Postman, Render health checks).
+    if (!requestOrigin) {
+      return callback(null, true);
+    }
+
+    const allowedOrigins = raw
+      .split(',')
+      .map(normalizeOrigin)
+      .filter(Boolean);
+
+    const normalizedRequestOrigin = normalizeOrigin(requestOrigin);
+    if (allowedOrigins.includes(normalizedRequestOrigin)) {
+      return callback(null, normalizedRequestOrigin);
+    }
+
+    return callback(null, false);
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
