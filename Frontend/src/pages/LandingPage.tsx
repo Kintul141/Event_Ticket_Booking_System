@@ -8,7 +8,6 @@ import {
   Mic2,
   MonitorPlay,
   ShieldCheck,
-  Sparkles,
   Ticket,
   Trophy,
   Theater,
@@ -62,10 +61,7 @@ export function LandingPage() {
 
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-20">
           <div className="lg:col-span-7 animate-fade-in-up">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-violet-700 ring-1 ring-violet-200/80">
-              <Sparkles className="h-3.5 w-3.5 text-violet-600" aria-hidden="true" />
-              Live Events & Instant Tickets
-            </span>
+            
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
               Discover unforgettable events,{' '}
               <span className="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent">

@@ -171,8 +171,8 @@ export function EventFilters({
         </div>
       )}
 
-      <aside className="hidden rounded-2xl border border-violet-100 bg-white p-5 shadow-sm lg:block">
-        <div className="mb-4 flex items-center justify-between border-b border-violet-100/70 pb-3">
+      <aside className="hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm lg:block">
+        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
           <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
             <Filter className="h-4 w-4 text-violet-600" aria-hidden="true" />
             Search & Filters

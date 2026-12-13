@@ -12,7 +12,6 @@ import {
   PlusCircle,
   RefreshCw,
   Search,
-  ShieldCheck,
   Trash2,
   XCircle,
 } from 'lucide-react';
@@ -161,10 +160,7 @@ export function AdminDashboardPage() {
         <AtmosphericBackdrop variant="white" imageOpacityClass="opacity-10" />
         <div className="relative mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="animate-fade-in-up">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100/90 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-slate-700">
-              <ShieldCheck className="h-3.5 w-3.5 text-violet-600" aria-hidden="true" />
-              Admin Event Management
-            </span>
+            
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Admin Dashboard
             </h1>

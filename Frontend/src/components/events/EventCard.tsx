@@ -1,4 +1,4 @@
-// Responsive event card with category badge, INR pricing, seat health bar, and booking state.
+// Responsive event card with clean neutral border, category badge, INR pricing, and seat bar.
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { Badge, Button } from '../ui';
 import type { EventItem } from '../../types/event';
@@ -22,13 +22,6 @@ const SEAT_BAR_COLORS: Record<SeatHealthLevel, string> = {
   low: 'bg-rose-500',
 };
 
-const CATEGORY_TOP_STRIPE: Record<EventItem['category'], string> = {
-  concert: 'bg-violet-500',
-  conference: 'bg-blue-500',
-  sports: 'bg-emerald-500',
-  theatre: 'bg-rose-500',
-};
-
 export function EventCard({ event, initialSeats, onBookClick }: EventCardProps) {
   const isSoldOut = event.seatsAvailable === 0;
   const hasStarted = isEventPast(event.dateTime);
@@ -44,9 +37,7 @@ export function EventCard({ event, initialSeats, onBookClick }: EventCardProps) 
       : undefined;
 
   return (
-    <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-violet-100 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-100/60">
-      <div className={`h-1.5 w-full ${CATEGORY_TOP_STRIPE[event.category]}`} aria-hidden="true" />
-      <div className="flex flex-1 flex-col justify-between p-5">
+    <article className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -76,7 +67,7 @@ export function EventCard({ event, initialSeats, onBookClick }: EventCardProps) 
 
         <div className="mt-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-medium">
-            <span className="text-slate-600">Seat Availability</span>
+            <span className="text-slate-500">Seat Availability</span>
             <span className={isSoldOut ? 'font-semibold text-rose-600' : 'text-slate-700'}>
               {event.seatsAvailable} {event.seatsAvailable === 1 ? 'seat' : 'seats'} left
             </span>
@@ -98,10 +89,12 @@ export function EventCard({ event, initialSeats, onBookClick }: EventCardProps) 
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-violet-100/70 pt-4">
+      <div className="mt-5 flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5">
         <div>
-          <span className="block text-xs text-slate-500">Ticket Price</span>
-          <span className="text-lg font-bold text-violet-700">
+          <span className="block text-[11px] font-medium uppercase tracking-wider text-slate-400">
+            Ticket Price
+          </span>
+          <span className="text-lg font-bold text-slate-900">
             {formatINR(event.ticketPrice)}
           </span>
         </div>
@@ -118,7 +111,6 @@ export function EventCard({ event, initialSeats, onBookClick }: EventCardProps) 
             Book
           </Button>
         </span>
-      </div>
       </div>
     </article>
   );

@@ -35,15 +35,7 @@ export function BookingCard({ booking, onRequestCancel }: BookingCardProps) {
       : '');
 
   return (
-    <article
-      className={`rounded-2xl border border-slate-200 border-l-4 bg-white p-5 shadow-sm transition-all hover:border-slate-300 hover:shadow-md ${
-        isConfirmed
-          ? 'border-l-emerald-500'
-          : isDeletedByAdmin
-            ? 'border-l-amber-500'
-            : 'border-l-slate-300'
-      }`}
-    >
+    <article className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all hover:border-slate-300 hover:shadow-md">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
