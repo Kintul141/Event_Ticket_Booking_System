@@ -107,7 +107,11 @@ export const handlers = [
   }),
 
   http.delete(`${API_BASE_URL}/events/:id`, () => {
-    return HttpResponse.json({ success: true, message: 'Event deleted successfully' });
+    return HttpResponse.json({
+      success: true,
+      affectedBookingsCount: 0,
+      message: 'Event deleted successfully',
+    });
   }),
 
   http.post(`${API_BASE_URL}/events/:id/add-seats`, async ({ params, request }) => {

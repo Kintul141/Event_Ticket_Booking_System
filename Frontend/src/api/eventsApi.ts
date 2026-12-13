@@ -50,8 +50,18 @@ export const eventsApi = {
     return data.event;
   },
 
-  async deleteEvent(eventId: string): Promise<void> {
-    await apiClient.delete(`/events/${eventId}`);
+  async deleteEvent(
+    eventId: string
+  ): Promise<{ message: string; affectedBookingsCount?: number }> {
+    const { data } = await apiClient.delete<{
+      success: boolean;
+      message: string;
+      affectedBookingsCount?: number;
+    }>(`/events/${eventId}`);
+    return {
+      message: data.message,
+      affectedBookingsCount: data.affectedBookingsCount,
+    };
   },
 
   async addSeats(eventId: string, seats: number): Promise<EventItem> {

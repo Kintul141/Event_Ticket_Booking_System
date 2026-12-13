@@ -149,7 +149,7 @@ describe('AdminDashboardPage, EventFormModal & AddSeatsModal', () => {
     expect(within(card).getByText('100 seats left')).toBeInTheDocument();
   });
 
-  it('deletes an event after ConfirmDialog confirmation and handles 409 conflict', async () => {
+  it('deletes events with and without bookings and shows refund notification feedback', async () => {
     const user = userEvent.setup();
     renderAdminRoute();
 
@@ -167,19 +167,21 @@ describe('AdminDashboardPage, EventFormModal & AddSeatsModal', () => {
 
     server.use(
       http.delete(`${API_BASE_URL}/events/:id`, () =>
-        HttpResponse.json(
-          { success: false, message: 'Cannot delete an event with active confirmed bookings' },
-          { status: 409 }
-        )
+        HttpResponse.json({
+          success: true,
+          affectedBookingsCount: 2,
+          message: 'Event deleted. 2 booking(s) marked for refund within 2-4 working days.',
+        })
       )
     );
 
     await user.click(screen.getByRole('button', { name: 'Delete Indie Rock Live' }));
-    const failDialog = screen.getByRole('dialog', { name: 'Delete Event' });
-    await user.click(within(failDialog).getByRole('button', { name: 'Delete Event' }));
+    const bookedDialog = screen.getByRole('dialog', { name: 'Delete Event' });
+    await user.click(within(bookedDialog).getByRole('button', { name: 'Delete Event' }));
 
     expect(
-      await screen.findByText('Cannot delete an event with active confirmed bookings')
+      await screen.findByText('Event deleted. 2 booking(s) marked for refund within 2-4 working days.')
     ).toBeInTheDocument();
+    expect(screen.queryByText('Indie Rock Live')).not.toBeInTheDocument();
   });
 });

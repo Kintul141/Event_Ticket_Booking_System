@@ -178,4 +178,49 @@ describe('MyBookingsPage & BookingCard', () => {
     expect(await screen.findByText('No bookings yet')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Browse Events' })).toHaveAttribute('href', '/events');
   });
+
+  it('displays deleted event details from eventSnapshot and shows 2-4 working day refund notification', async () => {
+    const deletedEventBooking: BookingItem = {
+      _id: 'b-deleted-evt',
+      user: 'user-1',
+      event: null,
+      eventSnapshot: {
+        eventCode: 'DEL-CON',
+        name: 'Midnight Symphony',
+        venue: 'City Opera Hall',
+        category: 'concert',
+        dateTime: '2027-10-12T19:00:00.000Z',
+      },
+      tickets: 2,
+      unitPrice: 1200,
+      totalPrice: 2400,
+      status: 'cancelled',
+      cancellationReason: 'event_deleted',
+      refundStatus: 'processing',
+      notificationMessage:
+        'Event "Midnight Symphony" has been deleted by the admin. Your refund is in process within 2-4 working days.',
+      bookedAt: '2026-12-10T10:00:00.000Z',
+      cancelledAt: '2026-12-13T10:00:00.000Z',
+    };
+
+    server.use(
+      http.get(`${API_BASE_URL}/bookings/me`, () =>
+        HttpResponse.json({ success: true, bookings: [deletedEventBooking] })
+      )
+    );
+
+    renderBookingsRoute();
+
+    expect(await screen.findByText('Midnight Symphony')).toBeInTheDocument();
+    expect(screen.getByText('DEL-CON')).toBeInTheDocument();
+    expect(screen.getByText('City Opera Hall')).toBeInTheDocument();
+    expect(screen.getByText('Event Deleted')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Event "Midnight Symphony" has been deleted by the admin. Your refund is in process within 2-4 working days.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/2-4 working days/i);
+    expect(screen.queryByRole('button', { name: 'Cancel Booking' })).not.toBeInTheDocument();
+  });
 });

@@ -130,9 +130,13 @@ export function AdminDashboardPage() {
     if (!deletingEvent) return;
     setIsDeleting(true);
     try {
-      await eventsApi.deleteEvent(deletingEvent._id);
+      const result = await eventsApi.deleteEvent(deletingEvent._id);
       setEvents((prev) => prev.filter((ev) => ev._id !== deletingEvent._id));
-      toast.success(`Deleted event "${deletingEvent.name}".`);
+      toast.success(
+        result.affectedBookingsCount && result.affectedBookingsCount > 0
+          ? result.message
+          : `Deleted event "${deletingEvent.name}".`
+      );
       setDeletingEvent(null);
     } catch (err) {
       toast.error(getApiErrorMessage(err, 'Failed to delete event'));
@@ -499,7 +503,7 @@ export function AdminDashboardPage() {
         title="Delete Event"
         message={
           deletingEvent
-            ? `Are you sure you want to delete "${deletingEvent.name}" (${deletingEvent.eventCode})? This cannot be undone.`
+            ? `Are you sure you want to delete "${deletingEvent.name}" (${deletingEvent.eventCode})? Any affected ticket holders will be notified that their refund is in process within 2-4 working days.`
             : ''
         }
         confirmLabel="Delete Event"

@@ -1,7 +1,7 @@
 // Authenticated user bookings page in crisp white shades with status filters and ConfirmDialog.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Ticket } from 'lucide-react';
+import { BellRing, CalendarDays, Ticket } from 'lucide-react';
 import { BookingCard } from '../components/bookings/BookingCard';
 import { AtmosphericBackdrop } from '../components/layout/AtmosphericBackdrop';
 import { EventDoodles } from '../components/layout/EventDoodles';
@@ -23,6 +23,14 @@ export function MyBookingsPage() {
       confirmed: bookings.filter((b) => b.status === 'confirmed').length,
       cancelled: bookings.filter((b) => b.status === 'cancelled').length,
     }),
+    [bookings]
+  );
+
+  const refundAlertsCount = useMemo(
+    () =>
+      bookings.filter(
+        (b) => b.cancellationReason === 'event_deleted' || b.refundStatus === 'processing'
+      ).length,
     [bookings]
   );
 
@@ -115,6 +123,24 @@ export function MyBookingsPage() {
           />
         ) : (
           <div className="space-y-5">
+            {refundAlertsCount > 0 && (
+              <div
+                role="alert"
+                className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3.5 text-sm text-amber-900 shadow-sm"
+              >
+                <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold">
+                    Event Cancellation &amp; Refund Update ({refundAlertsCount}{' '}
+                    {refundAlertsCount === 1 ? 'booking' : 'bookings'})
+                  </p>
+                  <p className="mt-0.5 text-xs text-amber-800">
+                    One or more booked events were deleted by the admin. Your refund is in process and will be credited within 2-4 working days.
+                  </p>
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-sm">
               <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter bookings by status">
                 {(['all', 'confirmed', 'cancelled'] as const).map((tab) => {
