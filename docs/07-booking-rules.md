@@ -83,3 +83,19 @@ Cancellation must enforce all invariants atomically:
 - `seats` must be a whole integer $\ge 1$ (`400 Bad Request` otherwise).
 - Event must exist (`404 Not Found`) and must not have already started (`400 Bad Request` if `eventDateTime <= now`).
 - Updates seats atomically via `Event.findByIdAndUpdate(id, { $inc: { availableSeats: seats } }, { new: true })`.
+
+---
+
+## 6. Admin Event Deletion & Refund Notification Rules (`DELETE /api/events/:id`)
+
+- Requires `Admin` role; event must exist (`404 Not Found` otherwise).
+- Admins may delete an event even if `confirmed` bookings exist.
+- Before deleting the `Event` document:
+  1. Preserve `eventSnapshot` (`eventCode`, `name`, `venue`, `category`, `dateTime`) on all bookings referencing the event so `GET /api/bookings/me` continues displaying the event details to users even after `event` populates as `null`.
+  2. Atomically transition all `confirmed` bookings for that event to:
+     - `status: 'cancelled'`
+     - `cancelledAt: new Date()`
+     - `cancellationReason: 'event_deleted'`
+     - `refundStatus: 'processing'`
+     - `notificationMessage`: `"Event \"<event.name>\" has been deleted by the admin. Your refund is in process within 2-4 working days."`
+  3. Already-cancelled bookings keep their prior cancellation state while receiving `eventSnapshot`.

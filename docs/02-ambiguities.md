@@ -11,10 +11,11 @@ Before writing tests or implementation code, the following ambiguities and edge 
   2. Which isolated test database should integration tests use (`mongodb-memory-server` vs a dedicated Atlas test URI)?
 
 ## AMB-02: Deleting an Event With Existing Bookings (`DELETE /api/events/:id`)
-- **Ambiguity:** The requirements state Admins can delete events, and users can view their booking history (`My Bookings`), but do not specify what happens if an Admin attempts to delete an event that already has `Confirmed` (or `Cancelled`) bookings.
+- **Ambiguity:** The requirements state Admins can delete events, and users can view their booking history (`My Bookings`), but do not specify what happens if an Admin deletes an event that already has `Confirmed` (or `Cancelled`) bookings.
 - **Options:**
   - *Option A:* Reject deletion (`409 Conflict`) if the event has active `Confirmed` bookings.
-  - *Option B:* Allow deletion and preserve booking history by storing snapshot details (event name, venue, `eventDateTime`, `eventCode`) on the booking or returning `event: null` when populated.
+  - *Option B:* Allow deletion and preserve booking history by storing snapshot details (`eventCode`, `name`, `venue`, `category`, `dateTime`) on the booking without notifying affected ticket holders.
+  - *Option C (Adopted):* Allow Admins to delete an event even when `Confirmed` bookings exist, preserve `eventSnapshot` on every booking so users can still view the event details in `My Bookings`, automatically transition affected `Confirmed` bookings to `cancelled`, and attach a persistent user notification stating the event was deleted and their refund is in process within **2–4 working days**.
 
 ## AMB-03: Scope of `GET /api/events` and `GET /api/events/search`
 - **Ambiguity:** Requirements state users view "upcoming events" and Admins manage events. It is unclear whether:

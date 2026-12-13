@@ -12,12 +12,14 @@ Each assumption below directly resolves the corresponding item in [02-ambiguitie
   3. **Isolated Test Database:** Integration tests will use an isolated test database configured via `MONGODB_URI_TEST` (or `mongodb-memory-server` / dedicated Atlas test database), never sharing the development or production database name. Tests wipe collections between test cases.
 - **Status:** Proposed — Pending Review
 
-## ASM-02: Deleting Events With Bookings
+## ASM-02: Deleting Events With Bookings & Refund Notification
 - **Resolves:** `AMB-02`
 - **Assumption:**
-  - `DELETE /api/events/:id` rejects deletion with `409 Conflict` if any `Confirmed` bookings exist for that event, preventing orphaned active tickets.
-  - If an event has no `Confirmed` bookings (zero bookings, or only `Cancelled` bookings), deletion succeeds; `Booking` records also store minimal event display snapshot metadata (`eventSnapshot: { eventCode, name, venue, eventDateTime }`) so past cancelled history remains readable if the event is later deleted.
-- **Status:** Proposed — Pending Review
+  - Admins can delete any existing event via `DELETE /api/events/:id`, even if `confirmed` bookings exist.
+  - Every `Booking` stores `eventSnapshot` (`eventCode`, `name`, `venue`, `category`, `dateTime`) at booking time (and backfilled on event deletion) so users can still view the deleted event's details in **My Bookings** (`GET /api/bookings/me`).
+  - When an Admin deletes an event, all active `confirmed` bookings for that event are automatically marked `status: 'cancelled'`, `cancellationReason: 'event_deleted'`, `refundStatus: 'processing'`, and given a persistent `notificationMessage` informing the user that the event has been deleted and their refund is in process within **2–4 working days**.
+  - Previously cancelled bookings (`cancellationReason: 'user_cancelled'` or already cancelled before deletion) keep their existing `refundStatus` while preserving `eventSnapshot`.
+- **Status:** Approved — Updated Per Requirement Review
 
 ## ASM-03: Event Listing & Search Scope
 - **Resolves:** `AMB-03`
@@ -94,5 +96,5 @@ Each assumption below directly resolves the corresponding item in [02-ambiguitie
     - `401 Unauthorized`: missing, malformed, or expired JWT; invalid login credentials.
     - `403 Forbidden`: insufficient role (`User` calling Admin endpoint), non-owner cancelling booking, attempting to register with `Admin` role.
     - `404 Not Found`: event or booking ID does not exist.
-    - `409 Conflict`: duplicate email, duplicate `eventCode`, insufficient available seats, booking already cancelled, deleting event with active `Confirmed` bookings.
+    - `409 Conflict`: duplicate email, duplicate `eventCode`, insufficient available seats, booking already cancelled.
 - **Status:** Proposed — Pending Review
