@@ -96,7 +96,7 @@ CLIENT_URL=http://localhost:5173
 
 ADMIN_NAME=System Admin
 ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=ChangeMe123!
+ADMIN_PASSWORD=Admin@123
 ```
 
 Create `Frontend/.env` from `Frontend/.env.example`:
