@@ -200,11 +200,16 @@ describe('Events API — Admin CRUD (/api/events)', () => {
   });
 
   describe('DELETE /api/events/:id', () => {
-    it('allows admin to delete an event without confirmed bookings', async () => {
+    it('allows admin to delete an event without bookings and blocks non-admin with 403', async () => {
       const created = await Event.create({
         ...buildEventPayload({ eventCode: 'DEL-01' }),
         createdBy: adminUser._id,
       });
+
+      const userRes = await request(app)
+        .delete(`/api/events/${created._id}`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(userRes.status).toBe(403);
 
       const res = await request(app)
         .delete(`/api/events/${created._id}`)
@@ -212,15 +217,22 @@ describe('Events API — Admin CRUD (/api/events)', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
+      expect(res.body.affectedBookingsCount).toBe(0);
       expect(await Event.findById(created._id)).toBeNull();
     });
 
-    it('blocks non-admin deletion with 403 and blocks deleting event with confirmed bookings with 409', async () => {
+    it('deletes event with confirmed bookings, preserves eventSnapshot, and sets 2-4 day refund notification', async () => {
       const created = await Event.create({
-        ...buildEventPayload({ eventCode: 'DEL-BOOKED' }),
+        ...buildEventPayload({
+          eventCode: 'DEL-BOOKED',
+          name: 'Symphony Gala',
+          venue: 'Grand Opera House',
+          category: 'concert',
+        }),
         createdBy: adminUser._id,
       });
-      await Booking.create({
+
+      const confirmedBooking = await Booking.create({
         user: normalUser._id,
         event: created._id,
         tickets: 2,
@@ -229,16 +241,50 @@ describe('Events API — Admin CRUD (/api/events)', () => {
         status: 'confirmed',
       });
 
-      const userRes = await request(app)
-        .delete(`/api/events/${created._id}`)
-        .set('Authorization', `Bearer ${userToken}`);
-      expect(userRes.status).toBe(403);
+      const priorCancelledBooking = await Booking.create({
+        user: normalUser._id,
+        event: created._id,
+        tickets: 1,
+        unitPrice: 49.99,
+        totalPrice: 49.99,
+        status: 'cancelled',
+        cancelledAt: new Date(),
+      });
 
-      const conflictRes = await request(app)
+      const deleteRes = await request(app)
         .delete(`/api/events/${created._id}`)
         .set('Authorization', `Bearer ${adminToken}`);
-      expect(conflictRes.status).toBe(409);
-      expect(await Event.findById(created._id)).not.toBeNull();
+
+      expect(deleteRes.status).toBe(200);
+      expect(deleteRes.body.success).toBe(true);
+      expect(deleteRes.body.affectedBookingsCount).toBe(1);
+      expect(deleteRes.body.message).toMatch(/2-4 working days/i);
+      expect(await Event.findById(created._id)).toBeNull();
+
+      const updatedConfirmed = await Booking.findById(confirmedBooking._id);
+      expect(updatedConfirmed.status).toBe('cancelled');
+      expect(updatedConfirmed.cancellationReason).toBe('event_deleted');
+      expect(updatedConfirmed.refundStatus).toBe('processing');
+      expect(updatedConfirmed.notificationMessage).toMatch(/deleted/i);
+      expect(updatedConfirmed.notificationMessage).toMatch(/2-4 working days/i);
+      expect(updatedConfirmed.eventSnapshot.name).toBe('Symphony Gala');
+      expect(updatedConfirmed.eventSnapshot.eventCode).toBe('DEL-BOOKED');
+
+      const untouchedCancelled = await Booking.findById(priorCancelledBooking._id);
+      expect(untouchedCancelled.refundStatus).toBe('none');
+      expect(untouchedCancelled.eventSnapshot.name).toBe('Symphony Gala');
+
+      const myBookingsRes = await request(app)
+        .get('/api/bookings/me')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(myBookingsRes.status).toBe(200);
+      const returnedConfirmed = myBookingsRes.body.bookings.find(
+        (b) => b._id === confirmedBooking._id.toString()
+      );
+      expect(returnedConfirmed.event).toBeNull();
+      expect(returnedConfirmed.eventSnapshot.name).toBe('Symphony Gala');
+      expect(returnedConfirmed.notificationMessage).toMatch(/2-4 working days/i);
     });
   });
 

@@ -173,6 +173,7 @@ describe('Bookings & Cancellation API', () => {
       const persistedBooking = await Booking.findById(bookRes.body.booking._id);
       expect(persistedBooking.unitPrice).toBe(19.99);
       expect(persistedBooking.totalPrice).toBe(59.97);
+      expect(persistedBooking.eventSnapshot.eventCode).toBe('PRICE-SNAP');
     });
 
     it('prevents overselling under concurrent booking requests for the same seats', async () => {
