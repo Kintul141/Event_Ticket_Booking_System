@@ -12,6 +12,13 @@ const bookingSchema = new mongoose.Schema(
       ref: 'Event',
       required: [true, 'Event reference is required'],
     },
+    eventSnapshot: {
+      eventCode: { type: String },
+      name: { type: String },
+      venue: { type: String },
+      category: { type: String },
+      dateTime: { type: Date },
+    },
     tickets: {
       type: Number,
       required: [true, 'Ticket quantity is required'],
@@ -38,6 +45,19 @@ const bookingSchema = new mongoose.Schema(
         message: 'Status must be confirmed or cancelled',
       },
       default: 'confirmed',
+    },
+    cancellationReason: {
+      type: String,
+      enum: ['user_cancelled', 'event_deleted'],
+    },
+    refundStatus: {
+      type: String,
+      enum: ['none', 'processing'],
+      default: 'none',
+    },
+    notificationMessage: {
+      type: String,
+      default: '',
     },
     bookedAt: {
       type: Date,

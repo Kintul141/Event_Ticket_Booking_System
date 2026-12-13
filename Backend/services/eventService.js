@@ -144,15 +144,42 @@ const deleteEvent = async (eventId) => {
     throw new NotFoundError('Event not found');
   }
 
-  const hasConfirmedBookings = await Booking.exists({
-    event: eventId,
-    status: 'confirmed',
-  });
-  if (hasConfirmedBookings) {
-    throw new ConflictError('Cannot delete an event with active confirmed bookings');
-  }
+  const eventSnapshot = {
+    eventCode: existing.eventCode,
+    name: existing.name,
+    venue: existing.venue,
+    category: existing.category,
+    dateTime: existing.dateTime,
+  };
+  const now = new Date();
+  const refundMessage = `Event "${existing.name}" has been deleted by the admin. Your refund is in process within 2-4 working days.`;
+
+  const confirmedResult = await Booking.updateMany(
+    { event: eventId, status: 'confirmed' },
+    {
+      $set: {
+        status: 'cancelled',
+        cancelledAt: now,
+        cancellationReason: 'event_deleted',
+        refundStatus: 'processing',
+        notificationMessage: refundMessage,
+        eventSnapshot,
+      },
+    }
+  );
+
+  // Preserve eventSnapshot on bookings that were already cancelled earlier.
+  await Booking.updateMany(
+    { event: eventId, status: 'cancelled' },
+    { $set: { eventSnapshot } }
+  );
 
   await Event.findByIdAndDelete(eventId);
+
+  return {
+    deletedEvent: existing,
+    affectedBookingsCount: confirmedResult.modifiedCount ?? 0,
+  };
 };
 
 const parseQueryString = (value, fieldName) => {

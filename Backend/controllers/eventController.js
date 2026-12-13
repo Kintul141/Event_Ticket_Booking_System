@@ -46,11 +46,15 @@ const updateEventHandler = asyncHandler(async (req, res) => {
 });
 
 const deleteEventHandler = asyncHandler(async (req, res) => {
-  await deleteEvent(req.params.id);
+  const { affectedBookingsCount } = await deleteEvent(req.params.id);
 
   res.status(200).json({
     success: true,
-    message: 'Event deleted successfully',
+    affectedBookingsCount,
+    message:
+      affectedBookingsCount > 0
+        ? `Event deleted. ${affectedBookingsCount} booking(s) marked for refund within 2-4 working days.`
+        : 'Event deleted successfully',
   });
 });
 

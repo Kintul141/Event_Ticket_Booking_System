@@ -64,6 +64,13 @@ const bookTickets = async (eventId, userId, payload) => {
     return await Booking.create({
       user: userId,
       event: eventId,
+      eventSnapshot: {
+        eventCode: updatedEvent.eventCode,
+        name: updatedEvent.name,
+        venue: updatedEvent.venue,
+        category: updatedEvent.category,
+        dateTime: updatedEvent.dateTime,
+      },
       tickets,
       unitPrice,
       totalPrice,
@@ -105,7 +112,13 @@ const cancelBooking = async (bookingId, userId) => {
 
   const cancelledBooking = await Booking.findOneAndUpdate(
     { _id: bookingId, user: userId, status: 'confirmed' },
-    { $set: { status: 'cancelled', cancelledAt: new Date() } },
+    {
+      $set: {
+        status: 'cancelled',
+        cancellationReason: 'user_cancelled',
+        cancelledAt: new Date(),
+      },
+    },
     { returnDocument: 'after' }
   );
 
