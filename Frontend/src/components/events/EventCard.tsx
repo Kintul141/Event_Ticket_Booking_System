@@ -44,7 +44,7 @@ export function EventCard({ event, initialSeats, onBookClick }: EventCardProps) 
       : undefined;
 
   return (
-    <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg">
+    <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-violet-100 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-100/60">
       <div className={`h-1.5 w-full ${CATEGORY_TOP_STRIPE[event.category]}`} aria-hidden="true" />
       <div className="flex flex-1 flex-col justify-between p-5">
       <div>
@@ -98,10 +98,10 @@ export function EventCard({ event, initialSeats, onBookClick }: EventCardProps) 
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+      <div className="mt-5 flex items-center justify-between border-t border-violet-100/70 pt-4">
         <div>
           <span className="block text-xs text-slate-500">Ticket Price</span>
-          <span className="text-lg font-bold text-slate-900">
+          <span className="text-lg font-bold text-violet-700">
             {formatINR(event.ticketPrice)}
           </span>
         </div>

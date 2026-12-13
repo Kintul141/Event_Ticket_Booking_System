@@ -84,19 +84,19 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <div>
-      <section className="relative overflow-hidden bg-navy-900 text-white">
-        <AtmosphericBackdrop imageOpacityClass="opacity-25" />
+    <div className="bg-slate-50/70 min-h-full">
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-white text-slate-900">
+        <AtmosphericBackdrop variant="white" imageOpacityClass="opacity-10" />
         <div className="relative mx-auto flex max-w-7xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-indigo-200 ring-1 ring-white/15">
-              <ShieldCheck className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
+          <div className="animate-fade-in-up">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100/90 px-3 py-1 text-xs font-semibold text-slate-700">
+              <ShieldCheck className="h-3.5 w-3.5 text-violet-600" aria-hidden="true" />
               Admin Workspace
             </span>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Admin Dashboard
             </h1>
-            <p className="mt-1.5 text-sm text-slate-300 sm:text-base">
+            <p className="mt-1.5 text-sm text-slate-600 sm:text-base">
               Create, update, and delete events or add extra seat inventory.
             </p>
           </div>

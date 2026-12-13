@@ -94,13 +94,13 @@ export function BookingModal({ event, onClose, onBooked }: BookingModalProps) {
   return (
     <Modal isOpen={Boolean(event)} onClose={onClose} title={`Book Tickets — ${event.name}`}>
       <div className="space-y-5">
-        <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700 space-y-1.5 border border-slate-200/80">
+        <div className="rounded-xl bg-violet-50/50 p-4 text-sm text-slate-700 space-y-1.5 border border-violet-100">
           <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-indigo-500" aria-hidden="true" />
+            <MapPin className="h-4 w-4 text-violet-500" aria-hidden="true" />
             <span>{event.venue}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-indigo-500" aria-hidden="true" />
+            <Calendar className="h-4 w-4 text-violet-500" aria-hidden="true" />
             <span>{formatDateTime(event.dateTime)}</span>
           </div>
           <p className="pt-1 text-xs font-medium text-slate-500">
@@ -158,9 +158,9 @@ export function BookingModal({ event, onClose, onBooked }: BookingModalProps) {
           )}
         </div>
 
-        <div className="flex items-center justify-between rounded-xl bg-indigo-50/70 px-4 py-3 border border-indigo-100">
+        <div className="flex items-center justify-between rounded-xl bg-violet-50/80 px-4 py-3 border border-violet-200/80">
           <span className="text-sm font-medium text-slate-700">Total Amount</span>
-          <span data-testid="booking-live-total" className="text-xl font-bold text-indigo-700">
+          <span data-testid="booking-live-total" className="text-xl font-bold text-violet-700">
             {formatINR(liveTotal)}
           </span>
         </div>

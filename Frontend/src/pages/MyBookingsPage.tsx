@@ -1,10 +1,12 @@
-// Authenticated user bookings page with summary filters, eligible-only cancellation, and ConfirmDialog.
+// Authenticated user bookings page in crisp white shades with status filters and ConfirmDialog.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, Ticket } from 'lucide-react';
 import { BookingCard } from '../components/bookings/BookingCard';
 import { AtmosphericBackdrop } from '../components/layout/AtmosphericBackdrop';
+import { EventDoodles } from '../components/layout/EventDoodles';
 import { Button, ConfirmDialog, EmptyState, Skeleton } from '../components/ui';
+import { HERO_BACKGROUND_IMAGE_URL } from '../config/theme';
 import { useBookings } from '../hooks/useBookings';
 import type { BookingItem } from '../types/booking';
 
@@ -43,23 +45,30 @@ export function MyBookingsPage() {
   };
 
   return (
-    <div>
-      <section className="relative overflow-hidden bg-navy-900 text-white">
-        <AtmosphericBackdrop imageOpacityClass="opacity-25" />
+    <div className="bg-slate-50/70 min-h-full">
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-white text-slate-900">
+        <AtmosphericBackdrop
+          imageUrl={HERO_BACKGROUND_IMAGE_URL}
+          variant="white"
+          imageOpacityClass="opacity-10"
+        />
+        <EventDoodles variant="subtle" />
 
         <div className="relative mx-auto flex max-w-5xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-6 lg:px-8">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">My Bookings</h1>
-            <p className="mt-2 text-sm text-slate-300 sm:text-base">
+          <div className="animate-fade-in-up">
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              My Bookings
+            </h1>
+            <p className="mt-2 text-sm text-slate-600 sm:text-base">
               Review your ticket confirmations, price snapshots, and manage upcoming cancellations.
             </p>
           </div>
 
           <Link
             to="/events"
-            className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition-colors"
+            className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
           >
-            <CalendarDays className="h-4 w-4 text-indigo-300" aria-hidden="true" />
+            <CalendarDays className="h-4 w-4 text-violet-600" aria-hidden="true" />
             Discover Events
           </Link>
         </div>
@@ -98,7 +107,7 @@ export function MyBookingsPage() {
             action={
               <Link
                 to="/events"
-                className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
+                className="inline-flex items-center justify-center rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-violet-700 transition-colors"
               >
                 Browse Events
               </Link>
@@ -106,7 +115,7 @@ export function MyBookingsPage() {
           />
         ) : (
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-sm">
               <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter bookings by status">
                 {(['all', 'confirmed', 'cancelled'] as const).map((tab) => {
                   const active = statusFilter === tab;
@@ -118,7 +127,7 @@ export function MyBookingsPage() {
                       onClick={() => setStatusFilter(tab)}
                       className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         active
-                          ? 'bg-indigo-600 text-white shadow-sm'
+                          ? 'bg-violet-600 text-white shadow-sm'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >

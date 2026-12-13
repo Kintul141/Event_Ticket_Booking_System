@@ -1,4 +1,4 @@
-// Authenticated event discovery dashboard with atmospheric header, quick category chips, filters, and BookingModal.
+// Authenticated event discovery dashboard with violet color palette, white-shade cards, and BookingModal.
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { Sparkles, Ticket } from 'lucide-react';
@@ -6,7 +6,9 @@ import { BookingModal } from '../components/events/BookingModal';
 import { EventCard } from '../components/events/EventCard';
 import { EventFilters } from '../components/events/EventFilters';
 import { AtmosphericBackdrop } from '../components/layout/AtmosphericBackdrop';
+import { EventDoodles } from '../components/layout/EventDoodles';
 import { Button, EmptyState, EventCardSkeleton } from '../components/ui';
+import { HERO_BACKGROUND_IMAGE_URL } from '../config/theme';
 import { useAuth } from '../context/AuthContext';
 import { useEvents } from '../hooks/useEvents';
 import { EVENT_CATEGORIES, type EventCategory, type EventItem } from '../types/event';
@@ -40,38 +42,46 @@ export function EventsPage() {
   };
 
   return (
-    <div>
-      <section className="relative overflow-hidden bg-navy-900 text-white">
-        <AtmosphericBackdrop imageOpacityClass="opacity-25" />
+    <div className="bg-violet-50/25 min-h-full">
+      <section className="relative overflow-hidden border-b border-violet-100 bg-white text-slate-900">
+        <AtmosphericBackdrop
+          imageUrl={HERO_BACKGROUND_IMAGE_URL}
+          variant="violet"
+          imageOpacityClass="opacity-12"
+        />
+        <EventDoodles variant="subtle" />
 
         <div className="relative mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-2">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-indigo-200 ring-1 ring-white/15 backdrop-blur-sm">
-              <Sparkles className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
+          <div className="flex flex-col gap-2 animate-fade-in-up">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-violet-100/90 px-3 py-1 text-xs font-semibold text-violet-800 ring-1 ring-violet-200">
+              <Sparkles className="h-3.5 w-3.5 text-violet-600" aria-hidden="true" />
               Welcome back{user?.name ? `, ${user.name}` : ''}
             </span>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Upcoming Events
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              Upcoming{' '}
+              <span className="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent">
+                Events
+              </span>
             </h1>
-            <p className="max-w-2xl text-sm text-slate-300 sm:text-base">
+            <p className="max-w-2xl text-sm text-slate-600 sm:text-base">
               Explore live concerts, conferences, sports fixtures, and theatre shows — reserve seats instantly with real-time availability.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 animate-fade-in-up">
             {!isLoading && !error && (
-              <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs backdrop-blur-sm">
-                <span className="block text-slate-300">Showing</span>
-                <span className="text-base font-bold text-white">
+              <div className="rounded-xl border border-violet-200/80 bg-white/90 px-4 py-2 text-xs shadow-sm backdrop-blur-sm">
+                <span className="block text-slate-500">Showing</span>
+                <span className="text-base font-bold text-violet-700">
                   {events.length} {events.length === 1 ? 'event' : 'events'}
                 </span>
               </div>
             )}
             <Link
               to="/bookings"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-white px-4 py-2.5 text-sm font-semibold text-violet-700 shadow-sm hover:bg-violet-50 transition-colors"
             >
-              <Ticket className="h-4 w-4 text-indigo-300" aria-hidden="true" />
+              <Ticket className="h-4 w-4 text-violet-600" aria-hidden="true" />
               My Bookings
             </Link>
           </div>
@@ -90,15 +100,15 @@ export function EventsPage() {
           </div>
 
           <div className="lg:col-span-9">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-100 bg-white px-4 py-3 shadow-sm">
               <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quick category filter">
                 <button
                   type="button"
                   onClick={() => handleQuickCategory('')}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                     !filters.category
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-sm'
+                      : 'bg-violet-50/80 text-violet-700 hover:bg-violet-100'
                   }`}
                 >
                   All
@@ -110,10 +120,10 @@ export function EventsPage() {
                       key={category}
                       type="button"
                       onClick={() => handleQuickCategory(category)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                         active
-                          ? 'bg-indigo-600 text-white shadow-sm'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-sm'
+                          : 'bg-violet-50/80 text-violet-700 hover:bg-violet-100'
                       }`}
                     >
                       {CATEGORY_CHIP_LABEL[category]}
@@ -126,7 +136,7 @@ export function EventsPage() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                  className="text-xs font-semibold text-violet-600 hover:text-violet-700"
                 >
                   Reset filters ({activeFilterCount})
                 </button>
