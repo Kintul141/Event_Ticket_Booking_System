@@ -1,11 +1,10 @@
-// Visual theme image URLs — replace these values with your own custom image URLs or public paths.
+// Visual theme configuration — optional background image URL and auth artwork path.
 
 /**
- * Custom background image URL shown subtly behind the Homepage hero (and optional page headers).
- * Example: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1920&q=80'
+ * Optional custom background image URL for page headers (leave empty to use the default blended mesh gradient).
  */
 export const HERO_BACKGROUND_IMAGE_URL =
-  import.meta.env.VITE_HERO_BG_URL?.trim() || '/images/concert-hero.jpg';
+  import.meta.env.VITE_HERO_BG_URL?.trim() || '';
 
 /**
  * Artwork displayed in the showcase panel of the Login and Sign Up pages.

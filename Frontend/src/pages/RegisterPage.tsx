@@ -1,6 +1,6 @@
 // User registration page with split artwork showcase, React Hook Form, Zod validation, and AuthContext.
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Music, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { EventDoodles } from '../components/layout/EventDoodles';
@@ -40,21 +40,15 @@ export function RegisterPage() {
       <EventDoodles variant="subtle" />
 
       <div className="relative z-10 grid w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl md:grid-cols-12 animate-fade-in-up">
-        <div className="relative hidden md:col-span-6 md:flex flex-col justify-between overflow-hidden bg-[#dcd7ce]">
-          <img
-            src={AUTH_ILLUSTRATION_IMAGE_URL}
-            alt="Live music and event celebration illustration"
-            className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
-          />
-          <div className="pointer-events-none absolute inset-x-4 bottom-4 rounded-2xl border border-white/60 bg-white/85 px-4 py-3 backdrop-blur-md shadow-sm">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-violet-700">
-              <Music className="h-3.5 w-3.5" aria-hidden="true" />
-              Instant Member Access
-            </p>
-            <p className="mt-0.5 text-xs text-slate-700">
-              Track live seat counts, INR prices, and 1-click ticket cancellations.
-            </p>
+        <div className="relative hidden md:col-span-6 md:flex flex-col justify-between overflow-hidden border-r border-slate-100 bg-gradient-to-b from-white via-violet-50/30 to-white p-6">
+          <div className="flex flex-1 items-center justify-center">
+            <img
+              src={AUTH_ILLUSTRATION_IMAGE_URL}
+              alt="Live music and event celebration doodle"
+              className="max-h-80 w-full object-contain transition-transform duration-500 hover:scale-[1.03]"
+            />
           </div>
+          
         </div>
 
         <div className="flex flex-col justify-center bg-white p-6 sm:p-10 md:col-span-6">
